@@ -18,7 +18,7 @@ import requests
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from gspread.exceptions import WorksheetNotFound
-from oauth2client.service_account import ServiceAccountCredentials
+from google_credentials import service_account_credentials
 
 load_dotenv()
 
@@ -546,7 +546,7 @@ def _outreach_worksheet() -> gspread.Worksheet:
     if not os.path.isabs(credential_path):
         credential_path = os.path.join(os.path.dirname(__file__), credential_path)
     sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
-    credentials = ServiceAccountCredentials.from_json_keyfile_name(credential_path, GOOGLE_SCOPES)
+    credentials = service_account_credentials(GOOGLE_SCOPES)
     spreadsheet = gspread.authorize(credentials).open_by_key(sheet_id)
     try:
         worksheet = spreadsheet.worksheet(OUTREACH_WORKSHEET_NAME)

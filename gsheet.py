@@ -9,7 +9,7 @@ import gspread
 from gspread.exceptions import APIError, WorksheetNotFound
 from requests import exceptions as request_exceptions
 from dotenv import load_dotenv
-from oauth2client.service_account import ServiceAccountCredentials
+from google_credentials import service_account_credentials
 from lead_pipeline import REQUIRED_FIELDS, canonicalize_lead, debug_validation, sheet_value
 from website_audit import AUDIT_COLUMNS
 
@@ -171,13 +171,13 @@ def save_to_google_sheet(leads: list[dict[str, str]]) -> tuple[bool, str]:
     sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
     if not sheet_id:
         return False, "Google Sheets save failed: GOOGLE_SHEET_ID is not set in .env."
-    if not os.path.exists(credential_path):
+    if not (os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON") or os.getenv("GOOGLE_APPLICATION_CREDENTIALS_JSON")) and not os.path.exists(credential_path):
         return False, f"Google Sheets save failed: credentials file not found at {credential_path}."
     rows = []
     try:
         def operation():
             nonlocal rows
-            credentials = ServiceAccountCredentials.from_json_keyfile_name(credential_path, GOOGLE_SCOPES)
+            credentials = service_account_credentials(GOOGLE_SCOPES)
             spreadsheet = gspread.authorize(credentials).open_by_key(sheet_id)
             worksheet = _get_or_create_leads_worksheet(spreadsheet)
             all_values = worksheet.get_all_values()
@@ -263,13 +263,13 @@ def save_advanced_leads_to_google_sheet(leads: list[dict[str, str]]) -> tuple[bo
     sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
     if not sheet_id:
         return False, "Google Sheets save failed: GOOGLE_SHEET_ID is not set in .env."
-    if not os.path.exists(credential_path):
+    if not (os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON") or os.getenv("GOOGLE_APPLICATION_CREDENTIALS_JSON")) and not os.path.exists(credential_path):
         return False, f"Google Sheets save failed: credentials file not found at {credential_path}."
     rows = []
     try:
         def operation():
             nonlocal rows
-            credentials = ServiceAccountCredentials.from_json_keyfile_name(credential_path, GOOGLE_SCOPES)
+            credentials = service_account_credentials(GOOGLE_SCOPES)
             spreadsheet = gspread.authorize(credentials).open_by_key(sheet_id)
             worksheet = _get_or_create_advanced_worksheet(spreadsheet)
             all_values = worksheet.get_all_values()

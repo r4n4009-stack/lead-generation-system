@@ -13,7 +13,7 @@ from email.utils import parsedate_to_datetime
 import gspread
 from dotenv import load_dotenv
 from gspread.exceptions import WorksheetNotFound
-from oauth2client.service_account import ServiceAccountCredentials
+from google_credentials import service_account_credentials
 
 load_dotenv()
 
@@ -106,7 +106,7 @@ def _spreadsheet() -> gspread.Spreadsheet:
     sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
     if not sheet_id:
         raise RuntimeError("GOOGLE_SHEET_ID is not set in .env.")
-    credentials = ServiceAccountCredentials.from_json_keyfile_name(credential_path, GOOGLE_SCOPES)
+    credentials = service_account_credentials(GOOGLE_SCOPES)
     return gspread.authorize(credentials).open_by_key(sheet_id)
 
 
