@@ -226,10 +226,22 @@ def outreach_send(request: DraftRequest) -> dict[str, Any]:
     try:
         result = send_approved_outreach(request.draft, request.recipient)
         save_outreach_results([result])
-        follow_up_result = None
+        follow_up_record = None
+        follow_up_message = ""
         if result.get("status") == "Sent":
-            follow_up_result = register_first_email_sent(result)
-        return {"result": result, "follow_up": follow_up_result}
+            registered, follow_up_message = register_first_email_sent(result)
+            if registered:
+                records, load_error = load_follow_up_records()
+                if not load_error:
+                    follow_up_record = next(
+                        (
+                            item for item in records
+                            if str(item.get("email", "")).strip().lower() == str(result.get("email", "")).strip().lower()
+                            and str(item.get("website", "")).strip().rstrip("/").lower() == str(result.get("website", "")).strip().rstrip("/").lower()
+                        ),
+                        None,
+                    )
+        return {"result": result, "follow_up_record": follow_up_record, "follow_up_message": follow_up_message}
     except Exception as exc:
         raise _error(exc)
 
@@ -311,7 +323,23 @@ def followups_save(request: FollowUpSaveRequest) -> dict[str, Any]:
 def followups_send(request: FollowUpAction) -> dict[str, Any]:
     try:
         result = send_approved_follow_up(request.record, request.number)
-        return {"record": result}
+        records, load_error = load_follow_up_records()
+        if load_error:
+            return {"record": result, "saved": False, "message": load_error}
+        key = (str(result.get("email", "")).strip().lower(), str(result.get("website", "")).strip().rstrip("/").lower())
+        replaced = False
+        for index, item in enumerate(records):
+            item_key = (str(item.get("email", "")).strip().lower(), str(item.get("website", "")).strip().rstrip("/").lower())
+            if item_key == key:
+                records[index] = result
+                replaced = True
+                break
+        if not replaced:
+            records.append(result)
+        saved, message = save_follow_up_records(records)
+        if saved:
+            sync_follow_up_records(records)
+        return {"record": result, "saved": saved, "message": message}
     except Exception as exc:
         raise _error(exc)
 
@@ -322,6 +350,22 @@ def followups_replied(request: FollowUpSaveRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="Send exactly one follow-up record.")
     try:
         result = mark_lead_replied(request.records[0])
-        return {"record": result}
+        records, load_error = load_follow_up_records()
+        if load_error:
+            return {"record": result, "saved": False, "message": load_error}
+        key = (str(result.get("email", "")).strip().lower(), str(result.get("website", "")).strip().rstrip("/").lower())
+        replaced = False
+        for index, item in enumerate(records):
+            item_key = (str(item.get("email", "")).strip().lower(), str(item.get("website", "")).strip().rstrip("/").lower())
+            if item_key == key:
+                records[index] = result
+                replaced = True
+                break
+        if not replaced:
+            records.append(result)
+        saved, message = save_follow_up_records(records)
+        if saved:
+            sync_follow_up_records(records)
+        return {"record": result, "saved": saved, "message": message}
     except Exception as exc:
         raise _error(exc)

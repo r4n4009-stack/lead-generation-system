@@ -15,11 +15,12 @@
     <aside class="sidebar">
       <div class="brand"><div class="brand-mark">⚡</div><div><strong>TECH ABC</strong><span>Digital Agency Lead Intelligence</span></div></div>
       <div class="sidebar-label">SCRAPING RESULTS</div>
-      <nav id="platformNav" class="platform-nav"></nav>
+      <nav id="platformNav" class="platform-nav" aria-label="Scraping platforms"></nav>
       <div class="sidebar-label">REAL ESTATE SCRAPER</div>
-      <div class="sidebar-muted">Homeowners (Beta)</div>
+      <label class="sidebar-control">Property filter<select id="propertyFilter"><option value="">Homeowners (Beta)</option></select></label>
       <div class="sidebar-label">JOB MANAGER SEARCH</div>
-      <input id="jobFilter" class="sidebar-input" placeholder="Search roles..." />
+      <input id="jobFilter" class="sidebar-input" placeholder="Search roles..." aria-label="Filter jobs" />
+      <label class="sidebar-control">Theme<select id="themeMode"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label>
       <div class="pro-box"><strong>Unlock More Power</strong><p>Get higher limits, faster processing, and exclusive features with Pro.</p></div>
       <button id="themeToggle" class="sidebar-button">Toggle light theme</button>
     </aside>
@@ -32,7 +33,7 @@
           <form id="scrapeForm" class="form-grid">
             <label>Business or service<input id="scrapeKeyword" required placeholder="e.g. Real estate agency" /></label>
             <label>Location<input id="scrapeLocation" placeholder="e.g. Dubai" /></label>
-            <label>Channel<select id="scrapePlatform"><option>Public web</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>TikTok</option><option>X (Twitter)</option><option>YouTube</option><option>Google</option><option>Multi</option></select></label>
+            <label>Channel<select id="scrapePlatform"><option>Public web</option><option>Facebook</option><option>Instagram</option><option>LinkedIn</option><option>TikTok</option><option>X (Twitter)</option><option>YouTube</option><option>Google</option><option>Multi Channel</option></select></label>
             <button class="primary-button" type="submit">Start live scrape</button>
           </form>
           <div id="scrapeMessage" class="message" hidden></div>
@@ -43,17 +44,17 @@
       <section class="channel-grid" id="channels"></section>
 
       <section class="workspace-grid">
-        <div class="panel"><div class="section-heading"><div><h2>Lead workspace</h2><p>Search, inspect, export, and audit the current result set.</p></div><button id="downloadLeads" class="ghost-button">Download CSV</button></div><input id="leadSearch" class="search-input" placeholder="Search current leads…" /><div class="table-wrap"><table id="leadsTable"><thead></thead><tbody></tbody></table></div></div>
-        <div class="panel"><div class="section-heading"><div><h2>Integrations</h2><p>Connected destinations and latest sync status.</p></div></div><div id="integrationCards" class="integration-list"></div><div class="button-stack"><button id="verifyAirtable" class="secondary-button">Verify Airtable</button><button id="syncAirtable" class="secondary-button">Manual Airtable sync</button><button id="sendReport" class="secondary-button">Send Gmail report</button></div><label class="compact-label">Report recipient<input id="reportRecipient" placeholder="you@example.com" /></label></div>
+        <div class="panel"><div class="section-heading"><div><h2>Lead workspace</h2><p>Search, inspect, export, and audit the current result set.</p></div><button id="downloadLeads" class="ghost-button">Export CSV</button></div><div class="filter-row"><input id="leadSearch" class="search-input" placeholder="Search table..." aria-label="Search live leads" /><span id="liveLeadFilterCount" class="filter-count"></span></div><div class="table-wrap"><table id="leadsTable"><thead></thead><tbody></tbody></table></div></div>
+        <div class="panel"><div class="section-heading"><div><h2>Integrations</h2><p>Connected destinations and latest sync status.</p></div></div><div id="integrationCards" class="integration-list"></div><div id="airtableMetrics" class="status-grid"></div><div class="button-stack"><button id="verifyAirtable" class="secondary-button">Verify Airtable</button><button id="syncAirtable" class="secondary-button">Manual Airtable Sync</button><button id="sendReport" class="secondary-button">Send Gmail report</button></div><label class="compact-label">Email report to<input id="reportRecipient" placeholder="you@example.com" /></label></div>
       </section>
 
-      <section class="panel"><div class="section-heading"><div><h2>Website audit</h2><p>Run the preserved website audit engine on live or advanced leads.</p></div></div><div class="inline-form"><select id="auditSource"><option value="live">Current live leads</option><option value="advanced">Advanced leads</option></select><button id="auditButton" class="primary-button">Generate website audit</button></div><div id="auditResults" class="audit-grid"></div></section>
+      <section class="panel"><div class="section-heading"><div><h2>Website audit</h2><p>Run the preserved website audit engine on live or advanced leads.</p></div></div><div class="inline-form"><select id="auditSource" aria-label="Audit source"><option value="live">Current live leads</option><option value="advanced">Advanced leads</option></select><button id="auditButton" class="primary-button">Generate Website Audit</button></div><div id="auditResults" class="audit-grid"></div></section>
 
-      <section class="panel"><div class="section-heading"><div><h2>Advanced search</h2><p>Discover real public businesses across intelligent city selections.</p></div><span class="section-tag">RESEARCH MODE</span></div><form id="advancedForm" class="form-grid advanced-form"><label>Country<input id="advancedCountry" required placeholder="Pakistan" /></label><label>State / Province<input id="advancedState" placeholder="Optional" /></label><label>City<input id="advancedCity" placeholder="Leave blank for intelligent city search" /></label><label>Business category<input id="advancedCategory" placeholder="Software House" /></label><label>Keyword<input id="advancedKeyword" placeholder="Optional extra keyword" /></label><button class="primary-button" type="submit">Run advanced search</button></form><div id="advancedMessage" class="message" hidden></div><div id="advancedResults" class="table-wrap"></div></section>
+      <section class="panel"><div class="section-heading"><div><h2>Advanced search</h2><p>Discover real public businesses across intelligent city selections.</p></div><span class="section-tag">RESEARCH MODE</span></div><form id="advancedForm" class="form-grid advanced-form"><label>Country<input id="advancedCountry" required placeholder="Pakistan" /></label><label>State / Province<input id="advancedState" placeholder="Optional" /></label><label>City<input id="advancedCity" placeholder="Leave blank for intelligent city search" /></label><label>Business Category<input id="advancedCategory" placeholder="Software House" /></label><label>Keyword<input id="advancedKeyword" placeholder="Optional extra keyword" /></label><button class="primary-button" type="submit">Run Advanced Search</button></form><div id="advancedMessage" class="message" hidden></div><div class="filter-row"><input id="advancedSearch" class="search-input" placeholder="Search table..." aria-label="Search advanced leads" /><span id="advancedFilterCount" class="filter-count"></span></div><div id="advancedResults" class="table-wrap"></div></section>
 
-      <section class="panel"><div class="section-heading"><div><h2>Outreach preparation</h2><p>Review website-informed drafts before sending any first email.</p></div><button id="prepareOutreach" class="secondary-button">Prepare from current leads</button></div><div id="outreachResults" class="draft-list"></div></section>
+      <section class="panel"><div class="section-heading"><div><h2>Outreach preparation</h2><p>Review website-informed drafts before sending any first email.</p></div><button id="prepareOutreach" class="secondary-button">Prepare from current leads</button></div><div id="outreachMetrics" class="status-grid"></div><div id="outreachResults" class="draft-list"></div></section>
 
-      <section class="panel"><div class="section-heading"><div><h2>Follow-up manager</h2><p>Approve due follow-ups, monitor replies, and close completed leads.</p></div><div class="button-row"><button id="refreshFollowups" class="secondary-button">Refresh follow-ups</button><button id="checkReplies" class="secondary-button">Check replies</button></div></div><div id="followupMetrics" class="mini-metrics"></div><div id="followupResults" class="followup-list"></div></section>
+      <section class="panel"><div class="section-heading"><div><h2>Follow-up manager</h2><p>Approve due follow-ups, monitor replies, and close completed leads.</p></div><div class="button-row"><button id="refreshFollowups" class="secondary-button">Refresh Follow-ups</button><button id="checkReplies" class="secondary-button">Check Replies</button></div></div><div id="followupMetrics" class="mini-metrics"></div><div id="followupTabs" class="tab-list" role="tablist"></div><div class="filter-row"><input id="followupSearch" class="search-input" placeholder="Search table..." aria-label="Search follow-up records" /></div><div id="followupResults" class="followup-list"></div></section>
 
       <footer>TECH ABC DIGITAL AGENCY · Vercel-ready lead intelligence workspace</footer>
     </main>
